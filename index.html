@@ -887,12 +887,23 @@ input[type=range]::-webkit-slider-thumb {
 
 <script>
 // ── AUTH ──
+const SSO_TOKEN = 'JARVIS_SSO_2026';
+function unlockApp() {
+  document.getElementById('auth-gate').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  calc(); calcMulti(); calcFiveYear();
+}
+function checkSSOOnLoad() {
+  const params = new URLSearchParams(window.location.search);
+  if (localStorage.getItem('j_sso') === SSO_TOKEN || params.get('sso') === SSO_TOKEN) {
+    if (params.get('sso') === SSO_TOKEN) localStorage.setItem('j_sso', SSO_TOKEN);
+    unlockApp();
+  }
+}
 function checkAuth() {
   const v = document.getElementById('pass-input').value;
   if (v === 'Golf@2026') {
-    document.getElementById('auth-gate').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    calc(); calcMulti(); calcFiveYear();
+    unlockApp();
   } else {
     document.getElementById('auth-err').style.display = 'block';
     document.getElementById('pass-input').value = '';
@@ -1227,7 +1238,10 @@ function calcFiveYear() {
 
 // init on load
 window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('pass-input').focus();
+  checkSSOOnLoad();
+  if (document.getElementById('auth-gate').style.display !== 'none') {
+    document.getElementById('pass-input').focus();
+  }
 });
 </script>
 </body>
