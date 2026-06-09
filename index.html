@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24 Hour Golf — Pro Forma Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --midnight: #080E0A;
+  --green: #00C853;
+  --green-dim: #00A844;
+  --green-glow: rgba(0,200,83,0.15);
+  --ghost: #F0F4F1;
+  --crimson: #D72729;
+  --gold: #C9A84C;
+  --obsidian: #0D1117;
+  --card: #111A13;
+  --card2: #162019;
+  --border: rgba(0,200,83,0.12);
+  --border-bright: rgba(0,200,83,0.3);
+  --text: #F0F4F1;
+  --muted: #7A9A80;
+  --danger: #D72729;
+  --warning: #C9A84C;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--midnight);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── AUTH GATE ── */
+#auth-gate {
+  position: fixed; inset: 0;
+  background: var(--obsidian);
+  display: flex; align-items: center; justify-content: center; z-index: 1000;
+}
+.auth-box {
+  background: var(--card); border: 1px solid var(--border-bright);
+  border-radius: 20px; padding: 52px 44px; width: 380px; text-align: center;
+  box-shadow: 0 0 60px rgba(0,200,83,0.08);
+}
+.auth-mark {
+  width: 64px; height: 64px; background: var(--green); border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #000;
+}
+.auth-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700;
+  color: var(--text); margin-bottom: 4px;
+}
+.auth-sub { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+.auth-box input {
+  width: 100%; padding: 13px 16px;
+  background: var(--card2); border: 1px solid var(--border-bright);
+  border-radius: 10px; color: var(--text); font-size: 15px;
+  font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 12px;
+  text-align: center; letter-spacing: 4px;
+}
+.auth-box input::placeholder { letter-spacing: 0; color: var(--muted); }
+.auth-box input:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
+.auth-btn {
+  width: 100%; padding: 13px; background: var(--green); color: #000;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+  transition: all 0.2s;
+}
+.auth-btn:hover { background: #00e060; transform: translateY(-1px); }
+.auth-error { color: var(--danger); font-size: 13px; margin-top: 10px; display: none; }
+
+/* ── APP ── */
+#app { display: none; }
+
+/* ── HEADER ── */
+.header {
+  background: var(--obsidian); border-bottom: 1px solid var(--border-bright);
+  padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
+  height: 58px; position: sticky; top: 0; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-mark {
+  width: 32px; height: 32px; background: var(--green); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: #000;
+}
+.header-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: var(--text);
+}
+.header-badge {
+  background: var(--green-glow); border: 1px solid var(--border-bright);
+  color: var(--green); padding: 3px 10px; border-radius: 20px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+}
+.header-right {
+  display: flex; align-items: center; gap: 20px; font-size: 12px; color: var(--muted);
+}
+.header-right .updated { font-family: 'JetBrains Mono', monospace; }
+.btn-print {
+  background: var(--card); border: 1px solid var(--border-bright); color: var(--text);
+  padding: 6px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif; transition: all 0.2s;
+}
+.btn-print:hover { border-color: var(--green); color: var(--green); }
+
+/* ── TABS ── */
+.tabs-bar {
+  background: var(--obsidian); border-bottom: 1px solid var(--border);
+  padding: 0 28px; display: flex; gap: 4px;
+}
+.tab-btn {
+  padding: 12px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; background: none; color: var(--muted);
+  border-bottom: 2px solid transparent; transition: all 0.2s;
+  font-family: 'Space Grotesk', sans-serif; letter-spacing: 0.3px;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--green); border-bottom-color: var(--green); }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* ── MAIN LAYOUT ── */
+.main-grid {
+  display: grid; grid-template-columns: 300px 1fr;
+  min-height: calc(100vh - 100px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--card); border-right: 1px solid var(--border);
+  padding: 20px; overflow-y: auto;
+  position: sticky; top: 100px; height: calc(100vh - 100px);
+}
+.sb-section { margin-bottom: 28px; }
+.sb-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase; color: var(--green);
+  margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.sb-row { margin-bottom: 14px; }
+.sb-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: var(--muted); margin-bottom: 6px;
+}
+.sb-label strong { color: var(--text); font-weight: 600; }
+.sb-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500;
+  color: var(--green); background: var(--green-glow);
+  padding: 2px 8px; border-radius: 5px;
+}
+input[type=range] {
+  width: 100%; appearance: none; height: 4px;
+  background: var(--card2); border-radius: 2px; outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--green); cursor: pointer; box-shadow: 0 0 8px rgba(0,200,83,0.4);
+}
+.sb-input {
+  width: 100%; background: var(--card2); border: 1px solid var(--border-bright);
+  color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 13px;
+  font-family: 'JetBrains Mono', monospace; outline: none;
+}
+.sb-input:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-glow); }
+.sb-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ── CONTENT ── */
+.content { padding: 24px 28px; overflow-y: auto; }
+
+/* ── KPI CARDS ── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 20px;
+  transition: border-color 0.2s;
+}
+.kpi-card:hover { border-color: var(--border-bright); }
+.kpi-card.highlight { border-color: var(--green); box-shadow: 0 0 20px var(--green-glow); }
+.kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; font-weight: 600; }
+.kpi-value {
+  font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: var(--text);
+  line-height: 1;
+}
+.kpi-value.green { color: var(--green); }
+.kpi-value.gold { color: var(--gold); }
+.kpi-value.red { color: var(--crimson); }
+.kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.kpi-delta { font-size: 12px; margin-top: 6px; font-weight: 600; }
+.kpi-delta.pos { color: var(--green); }
+.kpi-delta.neg { color: var(--crimson); }
+
+/* ── SECTION HEADERS ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.section-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: var(--text);
+}
+.section-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+  padding: 3px 10px; border-radius: 20px; text-transform: uppercase;
+}
+.badge-green { background: var(--green-glow); color: var(--green); border: 1px solid var(--border-bright); }
+.badge-gold { background: rgba(201,168,76,0.1); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+.badge-red { background: rgba(215,39,41,0.1); color: var(--crimson); border: 1px solid rgba(215,39,41,0.3); }
+
+/* ── REVENUE TABLE ── */
+.rev-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+.rev-table th {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+  font-weight: 700; padding: 8px 12px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.rev-table th:not(:first-child) { text-align: right; }
+.rev-table td {
+  padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--border);
+}
+.rev-table td:not(:first-child) {
+  text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 13px;
+}
+.rev-table tr:last-child td { border-bottom: none; }
+.rev-table .total-row td {
+  font-weight: 700; color: var(--green); font-size: 14px;
+  border-top: 1px solid var(--border-bright); padding-top: 12px;
+}
+.tier-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px;
+}
+
+/* ── PNL TABLE ── */
+.pnl-block {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 20px; margin-bottom: 24px;
+}
+.pnl-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.pnl-row:last-child { border-bottom: none; }
+.pnl-row.total {
+  font-weight: 700; font-size: 15px; color: var(--text);
+  border-top: 1px solid var(--border-bright); padding-top: 12px; margin-top: 4px;
+}
+.pnl-row.ebitda {
+  color: var(--green); font-weight: 700; font-size: 15px;
+}
+.pnl-row.negative { color: var(--muted); }
+.pnl-val {
+  font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600;
+}
+.pnl-val.pos { color: var(--green); }
+.pnl-val.neg { color: var(--crimson); }
+.pnl-val.muted { color: var(--muted); }
+.pnl-section-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+  font-weight: 700; padding: 10px 0 4px; margin-top: 4px;
+}
+
+/* ── BAY CHART ── */
+.bay-visual {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.bay-pill {
+  padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.bay-standard { background: rgba(0,200,83,0.15); color: var(--green); border: 1px solid var(--border-bright); }
+.bay-pod { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+.bay-suite { background: rgba(215,39,41,0.12); color: #FF6B6B; border: 1px solid rgba(215,39,41,0.3); }
+.bay-express { background: rgba(120,120,255,0.12); color: #9B9BFF; border: 1px solid rgba(120,120,255,0.3); }
+
+/* ── BAR CHART ── */
+.bar-chart { margin-bottom: 24px; }
+.bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.bar-label { font-size: 12px; color: var(--muted); width: 130px; flex-shrink: 0; }
+.bar-track { flex: 1; background: var(--card2); border-radius: 4px; height: 20px; overflow: hidden; }
+.bar-fill {
+  height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px;
+  font-size: 10px; font-weight: 700; color: #000; transition: width 0.4s ease;
+  min-width: 30px;
+}
+.bar-amount { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--text); width: 90px; text-align: right; }
+
+/* ── 5-YEAR TABLE ── */
+.yr-table { width: 100%; border-collapse: collapse; }
+.yr-table th {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted);
+  font-weight: 700; padding: 10px 14px; text-align: left;
+  background: var(--card2); border-bottom: 1px solid var(--border);
+}
+.yr-table th:not(:first-child) { text-align: right; }
+.yr-table td {
+  padding: 11px 14px; font-size: 13px; border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+}
+.yr-table td:first-child { font-family: 'Space Grotesk', sans-serif; color: var(--text); font-weight: 600; }
+.yr-table td:not(:first-child) { text-align: right; }
+.yr-table tr.highlight-yr td { background: rgba(0,200,83,0.05); }
+.yr-table .green-val { color: var(--green); }
+.yr-table .gold-val { color: var(--gold); }
+
+/* ── MULTI-LOCATION ── */
+.multi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+.loc-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+}
+.loc-card-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+  color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.loc-num {
+  width: 22px; height: 22px; background: var(--green); color: #000;
+  border-radius: 50%; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.loc-stat { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.loc-stat:last-child { border-bottom: none; }
+.loc-stat span { color: var(--muted); }
+.loc-stat strong { font-family: 'JetBrains Mono', monospace; color: var(--text); font-size: 12px; }
+
+/* ── ASSUMPTIONS PANEL ── */
+.assumptions-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px;
+}
+.assume-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+}
+.assume-title {
+  font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px;
+}
+.assume-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid var(--border); }
+.assume-row:last-child { border-bottom: none; }
+.assume-row span { color: var(--muted); }
+.assume-row strong { font-family: 'JetBrains Mono', monospace; color: var(--text); }
+
+/* ── MARGIN GAUGE ── */
+.gauge-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.gauge-track { flex: 1; height: 28px; background: var(--card2); border-radius: 14px; overflow: hidden; position: relative; }
+.gauge-fill {
+  height: 100%; border-radius: 14px;
+  background: linear-gradient(90deg, var(--green-dim), var(--green));
+  display: flex; align-items: center; padding-left: 12px;
+  font-size: 12px; font-weight: 700; color: #000;
+  transition: width 0.4s ease;
+}
+.gauge-label { font-size: 13px; color: var(--muted); width: 90px; font-weight: 600; }
+.gauge-pct {
+  font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700; color: var(--green);
+  width: 70px; text-align: right;
+}
+
+/* ── TIERS BREAKDOWN ── */
+.tier-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px;
+}
+.tier-card {
+  background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  text-align: center;
+}
+.tier-name {
+  font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;
+}
+.tier-price {
+  font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--text);
+}
+.tier-count {
+  font-size: 11px; color: var(--muted); margin-top: 4px;
+}
+.tier-rev {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+  color: var(--green); margin-top: 6px;
+}
+
+/* ── GRIDS ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.block-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+}
+
+/* ── PRINT ── */
+@media print {
+  #auth-gate { display: none !important; }
+  #app { display: block !important; }
+  .header-right .btn-print, .tabs-bar, .sidebar { display: none !important; }
+  .main-grid { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+  body { background: white; color: black; }
+  .kpi-card, .pnl-block, .block-card, .loc-card, .assume-card {
+    background: white; border: 1px solid #ddd; break-inside: avoid;
+  }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--midnight); }
+::-webkit-scrollbar-thumb { background: rgba(0,200,83,0.3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- AUTH GATE -->
+<div id="auth-gate">
+  <div class="auth-box">
+    <div class="auth-mark">⛳</div>
+    <div class="auth-title">24 Hour Golf</div>
+    <div class="auth-sub">Pro Forma Portal — Confidential</div>
+    <input type="password" id="pass-input" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkAuth()">
+    <button class="auth-btn" onclick="checkAuth()">Unlock</button>
+    <div class="auth-error" id="auth-err">Incorrect password. Try again.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-mark">⛳</div>
+      <div class="header-title">24 Hour Golf</div>
+      <div class="header-badge">Pro Forma Portal</div>
+    </div>
+    <div class="header-right">
+      <span class="updated">v1.0.0 · Jun 2026</span>
+      <button class="btn-print" onclick="window.print()">🖨 Print / PDF</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('unit')">Single Location</button>
+    <button class="tab-btn" onclick="switchTab('multi')">Multi-Location</button>
+    <button class="tab-btn" onclick="switchTab('fiveyear')">5-Year Projection</button>
+    <button class="tab-btn" onclick="switchTab('assumptions')">Assumptions</button>
+  </div>
+
+  <!-- UNIT ECONOMICS TAB -->
+  <div id="tab-unit" class="tab-pane active">
+    <div class="main-grid">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+
+        <div class="sb-section">
+          <div class="sb-title">⚙️ Facility Config</div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Total Bays</span><span class="sb-val" id="v-bays">7</span></div>
+            <input type="range" id="s-bays" min="4" max="30" value="7" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Bay Occupancy</span><span class="sb-val" id="v-occ">65%</span></div>
+            <input type="range" id="s-occ" min="20" max="95" value="65" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Operating Hours/Day</span><span class="sb-val" id="v-hrs">18</span></div>
+            <input type="range" id="s-hrs" min="12" max="24" value="18" oninput="calc()">
+            <div class="sb-note">24-hr ops = autonomous mode</div>
+          </div>
+        </div>
+
+        <div class="sb-section">
+          <div class="sb-title">🏌️ Memberships</div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Member ($129/mo)</span><span class="sb-val" id="v-m1">56</span></div>
+            <input type="range" id="s-m1" min="0" max="200" value="56" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Performance ($249/mo)</span><span class="sb-val" id="v-m2">28</span></div>
+            <input type="range" id="s-m2" min="0" max="100" value="28" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Champion ($524/mo)</span><span class="sb-val" id="v-m3">10</span></div>
+            <input type="range" id="s-m3" min="0" max="50" value="10" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Elite ($999/mo)</span><span class="sb-val" id="v-m4">4</span></div>
+            <input type="range" id="s-m4" min="0" max="20" value="4" oninput="calc()">
+          </div>
+        </div>
+
+        <div class="sb-section">
+          <div class="sb-title">💰 Walk-In Rates</div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Standard Rate ($/hr)</span><span class="sb-val" id="v-wr">50</span></div>
+            <input type="range" id="s-wr" min="25" max="100" value="50" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Night Rate ($/hr)</span><span class="sb-val" id="v-nr">30</span></div>
+            <input type="range" id="s-nr" min="15" max="60" value="30" oninput="calc()">
+            <div class="sb-note">Midnight – 5am autonomous sessions</div>
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Night % of Hours</span><span class="sb-val" id="v-np">20%</span></div>
+            <input type="range" id="s-np" min="0" max="50" value="20" oninput="calc()">
+          </div>
+        </div>
+
+        <div class="sb-section">
+          <div class="sb-title">🏗️ Operating Costs ($/mo)</div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Rent / Lease</span></div>
+            <input type="number" class="sb-input" id="c-rent" value="18000" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Staff (minimal)</span></div>
+            <input type="number" class="sb-input" id="c-staff" value="9000" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>TrackMan/Tech Lease</span></div>
+            <input type="number" class="sb-input" id="c-tech" value="6500" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Utilities</span></div>
+            <input type="number" class="sb-input" id="c-util" value="3500" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Marketing</span></div>
+            <input type="number" class="sb-input" id="c-mkt" value="2500" oninput="calc()">
+          </div>
+          <div class="sb-row">
+            <div class="sb-label"><span>Insurance + Other</span></div>
+            <input type="number" class="sb-input" id="c-ins" value="1800" oninput="calc()">
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CONTENT -->
+      <div class="content">
+
+        <!-- KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card highlight">
+            <div class="kpi-label">Monthly Revenue</div>
+            <div class="kpi-value green" id="k-rev">$0</div>
+            <div class="kpi-sub" id="k-rev-sub">Membership + Walk-In</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Monthly EBITDA</div>
+            <div class="kpi-value" id="k-ebitda">$0</div>
+            <div class="kpi-delta" id="k-margin">– margin</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Annual Revenue</div>
+            <div class="kpi-value gold" id="k-arr">$0</div>
+            <div class="kpi-sub" id="k-members">0 total members</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Annual EBITDA</div>
+            <div class="kpi-value" id="k-annual-ebitda">$0</div>
+            <div class="kpi-sub" id="k-payback">Payback TBD</div>
+          </div>
+        </div>
+
+        <!-- EBITDA Margin Gauge -->
+        <div class="block-card" style="margin-bottom:24px;">
+          <div class="section-header">
+            <div class="section-title">EBITDA Margin</div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-label">Target: 35–42%</div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="gauge-fill" style="width:0%">0%</div>
+            </div>
+            <div class="gauge-pct" id="gauge-pct">0%</div>
+          </div>
+        </div>
+
+        <!-- Membership Tier Strip -->
+        <div class="section-header">
+          <div class="section-title">Membership Tiers</div>
+          <div class="section-badge badge-green" id="badge-members">0 members</div>
+        </div>
+        <div class="tier-strip" style="margin-bottom:24px;">
+          <div class="tier-card">
+            <div class="tier-name" style="color:var(--green)">Member</div>
+            <div class="tier-price">$129</div>
+            <div class="tier-count"><span id="tc-m1">56</span> members</div>
+            <div class="tier-rev" id="tr-m1">$7,224/mo</div>
+          </div>
+          <div class="tier-card">
+            <div class="tier-name" style="color:#60D9FF">Performance</div>
+            <div class="tier-price">$249</div>
+            <div class="tier-count"><span id="tc-m2">28</span> members</div>
+            <div class="tier-rev" id="tr-m2">$6,972/mo</div>
+          </div>
+          <div class="tier-card">
+            <div class="tier-name" style="color:var(--gold)">Champion</div>
+            <div class="tier-price">$524</div>
+            <div class="tier-count"><span id="tc-m3">10</span> members</div>
+            <div class="tier-rev" id="tr-m3">$5,240/mo</div>
+          </div>
+          <div class="tier-card">
+            <div class="tier-name" style="color:#FF6B6B">Elite</div>
+            <div class="tier-price">$999</div>
+            <div class="tier-count"><span id="tc-m4">4</span> members</div>
+            <div class="tier-rev" id="tr-m4">$3,996/mo</div>
+          </div>
+        </div>
+
+        <!-- Revenue Breakdown + P&L -->
+        <div class="two-col">
+          <!-- Revenue -->
+          <div class="block-card">
+            <div class="section-header">
+              <div class="section-title">Revenue Breakdown</div>
+              <div class="section-badge badge-green">Monthly</div>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-row">
+                <div class="bar-label">Membership MRR</div>
+                <div class="bar-track"><div class="bar-fill" id="bar-mem" style="background:var(--green);width:60%">MRR</div></div>
+                <div class="bar-amount" id="ba-mem">$0</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">Walk-In / Standard</div>
+                <div class="bar-track"><div class="bar-fill" id="bar-wi" style="background:var(--gold);width:25%">Walk-In</div></div>
+                <div class="bar-amount" id="ba-wi">$0</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">Night Sessions</div>
+                <div class="bar-track"><div class="bar-fill" id="bar-night" style="background:#9B9BFF;width:10%">Night</div></div>
+                <div class="bar-amount" id="ba-night">$0</div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">Ancillary (est.)</div>
+                <div class="bar-track"><div class="bar-fill" id="bar-anc" style="background:#FF6B6B;width:5%">Anc</div></div>
+                <div class="bar-amount" id="ba-anc">$0</div>
+              </div>
+            </div>
+            <div class="pnl-row total">
+              <span>Total Monthly Revenue</span>
+              <span class="pnl-val pos" id="total-rev-row">$0</span>
+            </div>
+          </div>
+
+          <!-- P&L -->
+          <div class="block-card">
+            <div class="section-header">
+              <div class="section-title">Monthly P&L</div>
+              <div class="section-badge badge-green">Single Location</div>
+            </div>
+            <div class="pnl-section-label">Revenue</div>
+            <div class="pnl-row"><span>Membership MRR</span><span class="pnl-val pos" id="pnl-mem">$0</span></div>
+            <div class="pnl-row"><span>Walk-In Revenue</span><span class="pnl-val pos" id="pnl-wi">$0</span></div>
+            <div class="pnl-row"><span>Ancillary Revenue</span><span class="pnl-val pos" id="pnl-anc">$0</span></div>
+            <div class="pnl-row total"><span>Total Revenue</span><span class="pnl-val pos" id="pnl-rev">$0</span></div>
+            <div class="pnl-section-label">Operating Expenses</div>
+            <div class="pnl-row negative"><span>Rent / Lease</span><span class="pnl-val muted" id="pnl-rent">$0</span></div>
+            <div class="pnl-row negative"><span>Staff</span><span class="pnl-val muted" id="pnl-staff">$0</span></div>
+            <div class="pnl-row negative"><span>Tech / TrackMan</span><span class="pnl-val muted" id="pnl-tech">$0</span></div>
+            <div class="pnl-row negative"><span>Utilities</span><span class="pnl-val muted" id="pnl-util">$0</span></div>
+            <div class="pnl-row negative"><span>Marketing</span><span class="pnl-val muted" id="pnl-mkt">$0</span></div>
+            <div class="pnl-row negative"><span>Insurance + Other</span><span class="pnl-val muted" id="pnl-ins">$0</span></div>
+            <div class="pnl-row total"><span>Total OpEx</span><span class="pnl-val neg" id="pnl-opex">$0</span></div>
+            <div class="pnl-row ebitda"><span>EBITDA</span><span class="pnl-val pos" id="pnl-ebitda">$0</span></div>
+          </div>
+        </div>
+
+        <!-- Bay Config -->
+        <div class="block-card" style="margin-bottom:24px;">
+          <div class="section-header">
+            <div class="section-title">Bay Configuration</div>
+            <div class="section-badge badge-gold" id="badge-bays">7 bays</div>
+          </div>
+          <div class="bay-visual" id="bay-visual"></div>
+          <table class="rev-table">
+            <thead>
+              <tr>
+                <th>Bay Type</th><th>Count</th><th>% Mix</th><th>Rate</th><th>Daily Revenue (60% occ)</th><th>Monthly</th>
+              </tr>
+            </thead>
+            <tbody id="bay-table-body"></tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-LOCATION TAB -->
+  <div id="tab-multi" class="tab-pane">
+    <div class="content" style="max-width:1200px; margin:0 auto;">
+
+      <div style="display:flex; gap:24px; margin-bottom:24px; align-items:center;">
+        <div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Number of Locations</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="range" id="s-locs" min="1" max="30" value="5" oninput="calcMulti()" style="width:200px;">
+            <span class="sb-val" id="v-locs">5</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Revenue Growth Rate (yr-over-yr)</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="range" id="s-growth" min="5" max="50" value="20" oninput="calcMulti()" style="width:200px;">
+            <span class="sb-val" id="v-growth">20%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi KPIs -->
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:24px;">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Network Revenue</div>
+          <div class="kpi-value green" id="mk-rev">$0</div>
+          <div class="kpi-sub">Annual across all locations</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Network EBITDA</div>
+          <div class="kpi-value" id="mk-ebitda">$0</div>
+          <div class="kpi-sub">Annual</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Members</div>
+          <div class="kpi-value gold" id="mk-members">0</div>
+          <div class="kpi-sub">Across network</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg per Location</div>
+          <div class="kpi-value" id="mk-avg">$0</div>
+          <div class="kpi-sub">Annual revenue</div>
+        </div>
+      </div>
+
+      <!-- Location cards -->
+      <div class="section-header" style="margin-bottom:14px;">
+        <div class="section-title">Location-by-Location Breakdown</div>
+        <div class="section-badge badge-green" id="multi-loc-badge">5 locations</div>
+      </div>
+      <div class="multi-grid" id="multi-loc-grid"></div>
+
+    </div>
+  </div>
+
+  <!-- 5-YEAR PROJECTION TAB -->
+  <div id="tab-fiveyear" class="tab-pane">
+    <div class="content" style="max-width:1100px; margin:0 auto;">
+
+      <div style="display:flex; gap:24px; margin-bottom:24px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Annual Location Growth</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="range" id="s-locsGrow" min="1" max="20" value="5" oninput="calcFiveYear()" style="width:200px;">
+            <span class="sb-val" id="v-locsGrow">+5 /yr</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Same-Store Growth</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="range" id="s-ssg" min="5" max="40" value="15" oninput="calcFiveYear()" style="width:200px;">
+            <span class="sb-val" id="v-ssg">15%</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Partner License Fee ($/mo/loc)</div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="range" id="s-license" min="0" max="5000" value="2000" step="250" oninput="calcFiveYear()" style="width:200px;">
+            <span class="sb-val" id="v-license">$2,000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5yr KPIs -->
+      <div class="kpi-grid" style="margin-bottom:24px;">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Year 5 ARR</div>
+          <div class="kpi-value green" id="fy-arr">$0</div>
+          <div class="kpi-sub">Owned + Partner</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Year 5 EBITDA</div>
+          <div class="kpi-value" id="fy-ebitda">$0</div>
+          <div class="kpi-sub">Est. annual</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Year 5 Locations</div>
+          <div class="kpi-value gold" id="fy-locs">0</div>
+          <div class="kpi-sub">Owned + Franchised</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Year 5 Members</div>
+          <div class="kpi-value" id="fy-members">0</div>
+          <div class="kpi-sub">Total network</div>
+        </div>
+      </div>
+
+      <div class="block-card">
+        <div class="section-header" style="margin-bottom:16px;">
+          <div class="section-title">5-Year Projection Table</div>
+          <div class="section-badge badge-gold">Owned + Partner Model</div>
+        </div>
+        <table class="yr-table">
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Owned Locs</th>
+              <th>Partner Locs</th>
+              <th>Total Members</th>
+              <th>Mem. MRR</th>
+              <th>Walk-In Revenue</th>
+              <th>Partner Fees</th>
+              <th>Total ARR</th>
+              <th>EBITDA</th>
+              <th>Margin</th>
+            </tr>
+          </thead>
+          <tbody id="fiveyear-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSUMPTIONS TAB -->
+  <div id="tab-assumptions" class="tab-pane">
+    <div class="content" style="max-width:1000px; margin:0 auto;">
+      <div class="assumptions-grid">
+        <div class="assume-card">
+          <div class="assume-title">Membership Pricing</div>
+          <div class="assume-row"><span>Member</span><strong>$129/mo</strong></div>
+          <div class="assume-row"><span>Performance</span><strong>$249/mo</strong></div>
+          <div class="assume-row"><span>Champion</span><strong>$524/mo (avg $449-599)</strong></div>
+          <div class="assume-row"><span>Elite</span><strong>$999/mo</strong></div>
+          <div class="assume-row"><span>Day Pass</span><strong>$50/hr standard</strong></div>
+          <div class="assume-row"><span>Night Rate</span><strong>$30/hr (midnight–5am)</strong></div>
+          <div class="assume-row"><span>Express Station</span><strong>$25/30-min walk-in</strong></div>
+        </div>
+        <div class="assume-card">
+          <div class="assume-title">Bay Configuration (7-bay default)</div>
+          <div class="assume-row"><span>Standard Bays</span><strong>60% of total</strong></div>
+          <div class="assume-row"><span>Group Pods (2–6 pax)</span><strong>20% of total</strong></div>
+          <div class="assume-row"><span>Premier Suites</span><strong>15% of total</strong></div>
+          <div class="assume-row"><span>Express Stations</span><strong>5% of total</strong></div>
+          <div class="assume-row"><span>Default Occupancy</span><strong>65% blended</strong></div>
+          <div class="assume-row"><span>Night % of hours</span><strong>20% (midnight–5am)</strong></div>
+          <div class="assume-row"><span>Facility hours/day</span><strong>18 hrs (default)</strong></div>
+        </div>
+        <div class="assume-card">
+          <div class="assume-title">Operating Costs (7-bay baseline)</div>
+          <div class="assume-row"><span>Rent / Lease</span><strong>$18,000/mo</strong></div>
+          <div class="assume-row"><span>Staff (semi-autonomous)</span><strong>$9,000/mo</strong></div>
+          <div class="assume-row"><span>TrackMan / Tech Lease</span><strong>$6,500/mo</strong></div>
+          <div class="assume-row"><span>Utilities</span><strong>$3,500/mo</strong></div>
+          <div class="assume-row"><span>Marketing</span><strong>$2,500/mo</strong></div>
+          <div class="assume-row"><span>Insurance + Other</span><strong>$1,800/mo</strong></div>
+          <div class="assume-row"><span>Total OpEx</span><strong>$41,300/mo</strong></div>
+        </div>
+        <div class="assume-card">
+          <div class="assume-title">Year 2 Targets (Business Model)</div>
+          <div class="assume-row"><span>Members</span><strong>56 Member + 28 Perf + 10 Champ + 4 Elite</strong></div>
+          <div class="assume-row"><span>MRR (Membership)</span><strong>~$55,700/mo</strong></div>
+          <div class="assume-row"><span>ARR (Per Location)</span><strong>~$668K</strong></div>
+          <div class="assume-row"><span>EBITDA Margin</span><strong>35–42%</strong></div>
+          <div class="assume-row"><span>Year 5 ARR (Network)</span><strong>$42M (30 owned + 200 partner)</strong></div>
+          <div class="assume-row"><span>Scale Target</span><strong>$175M+ ARR</strong></div>
+          <div class="assume-row"><span>Ancillary Revenue (est.)</span><strong>~8% of total revenue</strong></div>
+        </div>
+        <div class="assume-card" style="grid-column:1/-1;">
+          <div class="assume-title">12 Ancillary Revenue Streams</div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:8px;">
+            <div class="assume-row"><span>1.</span><strong>AI Coaching Subscriptions</strong></div>
+            <div class="assume-row"><span>2.</span><strong>Remote Coach Marketplace</strong></div>
+            <div class="assume-row"><span>3.</span><strong>Tournament Entry Fees</strong></div>
+            <div class="assume-row"><span>4.</span><strong>Merchandise / Pro Shop</strong></div>
+            <div class="assume-row"><span>5.</span><strong>Vending (gear, snacks)</strong></div>
+            <div class="assume-row"><span>6.</span><strong>Corporate Events / Buyouts</strong></div>
+            <div class="assume-row"><span>7.</span><strong>Club Fitting / Rental</strong></div>
+            <div class="assume-row"><span>8.</span><strong>Partner Facility OS License</strong></div>
+            <div class="assume-row"><span>9.</span><strong>Branded Apparel</strong></div>
+            <div class="assume-row"><span>10.</span><strong>Simulator Data API</strong></div>
+            <div class="assume-row"><span>11.</span><strong>Leaderboard Sponsorships</strong></div>
+            <div class="assume-row"><span>12.</span><strong>Membership Referral Program</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ── AUTH ──
+function checkAuth() {
+  const v = document.getElementById('pass-input').value;
+  if (v === 'Golf@2026') {
+    document.getElementById('auth-gate').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    calc(); calcMulti(); calcFiveYear();
+  } else {
+    document.getElementById('auth-err').style.display = 'block';
+    document.getElementById('pass-input').value = '';
+  }
+}
+
+// ── TABS ──
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  event.target.classList.add('active');
+  if (t === 'multi') calcMulti();
+  if (t === 'fiveyear') calcFiveYear();
+}
+
+// ── FORMATTERS ──
+function fmt(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(2) + 'M';
+  if (n >= 1000) return '$' + Math.round(n).toLocaleString();
+  return '$' + Math.round(n).toLocaleString();
+}
+function fmtK(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+  return '$' + n;
+}
+function pct(n) { return n.toFixed(1) + '%'; }
+function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+// ── MAIN CALC ──
+function calc() {
+  // sliders
+  const bays = num('s-bays');
+  const occ = num('s-occ') / 100;
+  const hrs = num('s-hrs');
+  const m1 = num('s-m1'), m2 = num('s-m2'), m3 = num('s-m3'), m4 = num('s-m4');
+  const wr = num('s-wr'), nr = num('s-nr'), np = num('s-np') / 100;
+
+  // costs
+  const rent = num('c-rent'), staff = num('c-staff'), tech = num('c-tech');
+  const util = num('c-util'), mkt = num('c-mkt'), ins = num('c-ins');
+
+  // update labels
+  document.getElementById('v-bays').textContent = bays;
+  document.getElementById('v-occ').textContent = num('s-occ') + '%';
+  document.getElementById('v-hrs').textContent = hrs;
+  document.getElementById('v-m1').textContent = m1;
+  document.getElementById('v-m2').textContent = m2;
+  document.getElementById('v-m3').textContent = m3;
+  document.getElementById('v-m4').textContent = m4;
+  document.getElementById('v-wr').textContent = wr;
+  document.getElementById('v-nr').textContent = nr;
+  document.getElementById('v-np').textContent = num('s-np') + '%';
+
+  // membership revenue
+  const mem = m1*129 + m2*249 + m3*524 + m4*999;
+  const totalMembers = m1 + m2 + m3 + m4;
+
+  // walk-in revenue
+  const daysPerMonth = 30;
+  const hoursPerDay = hrs;
+  const stdHrs = hoursPerDay * (1 - np);
+  const nightHrs = hoursPerDay * np;
+  const activeBays = bays * occ;
+  const walkInStd = activeBays * stdHrs * daysPerMonth * wr * 0.35; // 35% walk-in conversion of available bay-hrs
+  const walkInNight = activeBays * nightHrs * daysPerMonth * nr * 0.45; // higher night conversion (autonomous)
+  const walkIn = walkInStd + walkInNight;
+
+  // ancillary (~8% of subtotal)
+  const subtotal = mem + walkIn;
+  const ancillary = subtotal * 0.08;
+
+  const totalRev = subtotal + ancillary;
+  const opex = rent + staff + tech + util + mkt + ins;
+  const ebitda = totalRev - opex;
+  const marginPct = totalRev > 0 ? (ebitda / totalRev * 100) : 0;
+
+  // KPIs
+  document.getElementById('k-rev').textContent = fmt(totalRev);
+  document.getElementById('k-rev-sub').textContent = fmt(mem) + ' MRR + ' + fmt(walkIn) + ' walk-in';
+  const ebitdaEl = document.getElementById('k-ebitda');
+  ebitdaEl.textContent = fmt(ebitda);
+  ebitdaEl.className = 'kpi-value ' + (ebitda >= 0 ? 'green' : 'red');
+  document.getElementById('k-margin').textContent = pct(marginPct) + ' margin';
+  document.getElementById('k-margin').className = 'kpi-delta ' + (marginPct >= 30 ? 'pos' : marginPct >= 0 ? '' : 'neg');
+  document.getElementById('k-arr').textContent = fmt(totalRev * 12);
+  document.getElementById('k-members').textContent = totalMembers + ' total members';
+  const annualEbitda = ebitda * 12;
+  document.getElementById('k-annual-ebitda').textContent = fmt(annualEbitda);
+  document.getElementById('k-annual-ebitda').className = 'kpi-value ' + (annualEbitda >= 0 ? 'green' : 'red');
+  // payback (assuming $350K buildout)
+  const buildout = 350000;
+  const paybackMonths = ebitda > 0 ? Math.ceil(buildout / ebitda) : null;
+  document.getElementById('k-payback').textContent = paybackMonths
+    ? 'Payback: ' + paybackMonths + ' months'
+    : 'Payback: N/A (negative EBITDA)';
+
+  // Gauge
+  const gaugePct = Math.max(0, Math.min(100, marginPct));
+  document.getElementById('gauge-fill').style.width = gaugePct + '%';
+  document.getElementById('gauge-fill').textContent = pct(marginPct);
+  document.getElementById('gauge-pct').textContent = pct(marginPct);
+  document.getElementById('gauge-pct').style.color = marginPct >= 35 ? 'var(--green)' : marginPct >= 20 ? 'var(--gold)' : 'var(--crimson)';
+
+  // Tier strip
+  document.getElementById('tc-m1').textContent = m1;
+  document.getElementById('tc-m2').textContent = m2;
+  document.getElementById('tc-m3').textContent = m3;
+  document.getElementById('tc-m4').textContent = m4;
+  document.getElementById('tr-m1').textContent = fmt(m1*129) + '/mo';
+  document.getElementById('tr-m2').textContent = fmt(m2*249) + '/mo';
+  document.getElementById('tr-m3').textContent = fmt(m3*524) + '/mo';
+  document.getElementById('tr-m4').textContent = fmt(m4*999) + '/mo';
+  document.getElementById('badge-members').textContent = totalMembers + ' members';
+
+  // Bar chart
+  const barMax = totalRev || 1;
+  setBar('bar-mem', 'ba-mem', mem, barMax);
+  setBar('bar-wi', 'ba-wi', walkIn, barMax);
+  setBar('bar-night', 'ba-night', walkInNight, barMax);
+  setBar('bar-anc', 'ba-anc', ancillary, barMax);
+  document.getElementById('total-rev-row').textContent = fmt(totalRev);
+
+  // P&L
+  document.getElementById('pnl-mem').textContent = fmt(mem);
+  document.getElementById('pnl-wi').textContent = fmt(walkIn);
+  document.getElementById('pnl-anc').textContent = fmt(ancillary);
+  document.getElementById('pnl-rev').textContent = fmt(totalRev);
+  document.getElementById('pnl-rent').textContent = '(' + fmt(rent) + ')';
+  document.getElementById('pnl-staff').textContent = '(' + fmt(staff) + ')';
+  document.getElementById('pnl-tech').textContent = '(' + fmt(tech) + ')';
+  document.getElementById('pnl-util').textContent = '(' + fmt(util) + ')';
+  document.getElementById('pnl-mkt').textContent = '(' + fmt(mkt) + ')';
+  document.getElementById('pnl-ins').textContent = '(' + fmt(ins) + ')';
+  document.getElementById('pnl-opex').textContent = '(' + fmt(opex) + ')';
+  const pnlEBITDA = document.getElementById('pnl-ebitda');
+  pnlEBITDA.textContent = fmt(ebitda);
+  pnlEBITDA.className = 'pnl-val ' + (ebitda >= 0 ? 'pos' : 'neg');
+
+  // Bay config
+  buildBayTable(bays, occ, wr, nr, np);
+}
+
+function setBar(barId, amtId, val, max) {
+  const pct = Math.max(3, (val / max) * 100);
+  document.getElementById(barId).style.width = pct + '%';
+  document.getElementById(amtId).textContent = fmt(val);
+}
+
+function buildBayTable(bays, occ, wr, nr, np) {
+  const types = [
+    { name: 'Standard Bays', pct: 0.60, rate: wr, cls: 'bay-standard', color: '#00C853' },
+    { name: 'Group Pods', pct: 0.20, rate: wr * 1.3, cls: 'bay-pod', color: '#C9A84C' },
+    { name: 'Premier Suites', pct: 0.15, rate: wr * 1.8, cls: 'bay-suite', color: '#FF6B6B' },
+    { name: 'Express Stations', pct: 0.05, rate: nr, cls: 'bay-express', color: '#9B9BFF' },
+  ];
+  const visual = document.getElementById('bay-visual');
+  const tbody = document.getElementById('bay-table-body');
+  const badge = document.getElementById('badge-bays');
+  badge.textContent = bays + ' bays';
+  visual.innerHTML = '';
+  tbody.innerHTML = '';
+  let totalDaily = 0;
+
+  types.forEach(t => {
+    const count = Math.max(1, Math.round(bays * t.pct));
+    const dailyRev = count * occ * 10 * t.rate; // 10 occupied hours avg
+    totalDaily += dailyRev;
+
+    // pill
+    const pill = document.createElement('div');
+    pill.className = 'bay-pill ' + t.cls;
+    pill.textContent = count + '× ' + t.name;
+    visual.appendChild(pill);
+
+    // row
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="tier-dot" style="background:${t.color}"></span>${t.name}</td>
+      <td>${count}</td>
+      <td>${Math.round(t.pct*100)}%</td>
+      <td>$${t.rate.toFixed(0)}/hr</td>
+      <td>${fmt(dailyRev)}</td>
+      <td>${fmt(dailyRev * 30)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const totTr = document.createElement('tr');
+  totTr.className = 'total-row';
+  totTr.innerHTML = `<td>Total</td><td>${bays}</td><td>100%</td><td>—</td><td>${fmt(totalDaily)}</td><td>${fmt(totalDaily*30)}</td>`;
+  tbody.appendChild(totTr);
+}
+
+// ── MULTI-LOCATION ──
+function calcMulti() {
+  const locs = num('s-locs');
+  const growth = num('s-growth') / 100;
+  document.getElementById('v-locs').textContent = locs;
+  document.getElementById('v-growth').textContent = num('s-growth') + '%';
+  document.getElementById('multi-loc-badge').textContent = locs + ' locations';
+
+  // base from single location calc
+  const bays = num('s-bays'), occ = num('s-occ')/100, hrs = num('s-hrs');
+  const m1=num('s-m1'), m2=num('s-m2'), m3=num('s-m3'), m4=num('s-m4');
+  const wr=num('s-wr'), nr=num('s-nr'), np=num('s-np')/100;
+  const rent=num('c-rent'), staff=num('c-staff'), tech=num('c-tech');
+  const util=num('c-util'), mkt=num('c-mkt'), ins=num('c-ins');
+
+  const baseMem = m1*129 + m2*249 + m3*524 + m4*999;
+  const baseWalkIn = bays * occ * hrs * (1-np) * 30 * wr * 0.35
+    + bays * occ * hrs * np * 30 * nr * 0.45;
+  const baseRev = (baseMem + baseWalkIn) * 1.08;
+  const baseOpex = rent + staff + tech + util + mkt + ins;
+  const baseEbitda = baseRev - baseOpex;
+  const baseMembers = m1+m2+m3+m4;
+
+  let totalRev = 0, totalEbitda = 0, totalMembers = 0;
+  const grid = document.getElementById('multi-loc-grid');
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = locs <= 3 ? 'repeat(' + locs + ',1fr)' : 'repeat(3,1fr)';
+
+  const cities = ['New York', 'Los Angeles', 'Chicago', 'Dallas', 'Miami', 'San Diego', 'Austin',
+    'Phoenix', 'Denver', 'Seattle', 'Boston', 'Atlanta', 'Nashville', 'Vegas', 'Portland',
+    'San Jose', 'Charlotte', 'Raleigh', 'Minneapolis', 'Tampa', 'Orlando', 'Scottsdale',
+    'Salt Lake City', 'Kansas City', 'Detroit', 'Columbus', 'Indianapolis', 'Memphis', 'Pittsburgh', 'Sacramento'];
+
+  for (let i = 0; i < locs; i++) {
+    const mult = Math.pow(1 + growth, i);
+    const locRev = baseRev * mult;
+    const locEbitda = baseEbitda * mult;
+    const locMembers = Math.round(baseMembers * mult);
+    totalRev += locRev * 12;
+    totalEbitda += locEbitda * 12;
+    totalMembers += locMembers;
+
+    const card = document.createElement('div');
+    card.className = 'loc-card';
+    card.innerHTML = `
+      <div class="loc-card-title">
+        <div class="loc-num">${i+1}</div>
+        ${cities[i] || 'Location ' + (i+1)}
+      </div>
+      <div class="loc-stat"><span>Monthly Revenue</span><strong>${fmt(locRev)}</strong></div>
+      <div class="loc-stat"><span>Monthly EBITDA</span><strong style="color:${locEbitda>=0?'var(--green)':'var(--crimson)'}">${fmt(locEbitda)}</strong></div>
+      <div class="loc-stat"><span>Annual Revenue</span><strong>${fmt(locRev*12)}</strong></div>
+      <div class="loc-stat"><span>Members</span><strong>${locMembers}</strong></div>
+      <div class="loc-stat"><span>Margin</span><strong>${locRev>0?pct(locEbitda/locRev*100):'—'}</strong></div>
+    `;
+    grid.appendChild(card);
+  }
+
+  document.getElementById('mk-rev').textContent = fmt(totalRev);
+  const mkEbitdaEl = document.getElementById('mk-ebitda');
+  mkEbitdaEl.textContent = fmt(totalEbitda);
+  mkEbitdaEl.className = 'kpi-value ' + (totalEbitda >= 0 ? 'green' : 'red');
+  document.getElementById('mk-members').textContent = totalMembers.toLocaleString();
+  document.getElementById('mk-avg').textContent = fmt(totalRev / locs);
+}
+
+// ── 5-YEAR ──
+function calcFiveYear() {
+  const locsGrow = num('s-locsGrow');
+  const ssg = num('s-ssg') / 100;
+  const licenseFee = num('s-license');
+  document.getElementById('v-locsGrow').textContent = '+' + locsGrow + ' /yr';
+  document.getElementById('v-ssg').textContent = num('s-ssg') + '%';
+  document.getElementById('v-license').textContent = '$' + licenseFee.toLocaleString();
+
+  // base
+  const bays=num('s-bays'), occ=num('s-occ')/100, hrs=num('s-hrs');
+  const m1=num('s-m1'), m2=num('s-m2'), m3=num('s-m3'), m4=num('s-m4');
+  const wr=num('s-wr'), nr=num('s-nr'), np=num('s-np')/100;
+  const rent=num('c-rent'), staff=num('c-staff'), tech=num('c-tech');
+  const util=num('c-util'), mkt=num('c-mkt'), ins=num('c-ins');
+  const baseMem = m1*129 + m2*249 + m3*524 + m4*999;
+  const baseWalkIn = bays * occ * hrs * (1-np) * 30 * wr * 0.35
+    + bays * occ * hrs * np * 30 * nr * 0.45;
+  const baseRevMo = (baseMem + baseWalkIn) * 1.08;
+  const baseOpexMo = rent + staff + tech + util + mkt + ins;
+  const baseMembersPerLoc = m1+m2+m3+m4;
+
+  const tbody = document.getElementById('fiveyear-body');
+  tbody.innerHTML = '';
+
+  let prevOwnedLocs = 1;
+  let partnerLocs = 0;
+  let lastArr = 0;
+
+  for (let yr = 1; yr <= 5; yr++) {
+    const ownedLocs = prevOwnedLocs + locsGrow;
+    partnerLocs = yr * Math.round(locsGrow * 1.5);
+    const ssgMult = Math.pow(1 + ssg, yr - 1);
+    const revPerLoc = baseRevMo * 12 * ssgMult;
+    const opexPerLoc = baseOpexMo * 12;
+    const ownedRev = revPerLoc * ownedLocs;
+    const partnerRev = licenseFee * 12 * partnerLocs;
+    const walkInRev = baseWalkIn * 12 * ownedLocs * ssgMult;
+    const memMRR = baseMem * ownedLocs * ssgMult;
+    const totalArr = ownedRev + partnerRev;
+    const totalMembers = Math.round(baseMembersPerLoc * ownedLocs * ssgMult);
+    const totalEbitda = (revPerLoc - opexPerLoc) * ownedLocs + partnerRev;
+    const margin = totalArr > 0 ? totalEbitda / totalArr * 100 : 0;
+
+    const tr = document.createElement('tr');
+    if (yr === 5) tr.className = 'highlight-yr';
+    tr.innerHTML = `
+      <td>Year ${yr} (20${25+yr})</td>
+      <td class="green-val">${ownedLocs}</td>
+      <td>${partnerLocs}</td>
+      <td class="gold-val">${totalMembers.toLocaleString()}</td>
+      <td>${fmt(memMRR * 12)}</td>
+      <td>${fmt(walkInRev)}</td>
+      <td>${fmt(partnerRev)}</td>
+      <td class="green-val">${fmt(totalArr)}</td>
+      <td style="color:${totalEbitda>=0?'var(--green)':'var(--crimson)'}">${fmt(totalEbitda)}</td>
+      <td style="color:${margin>=35?'var(--green)':margin>=20?'var(--gold)':'var(--crimson)'}">${pct(margin)}</td>
+    `;
+    tbody.appendChild(tr);
+
+    if (yr === 5) {
+      document.getElementById('fy-arr').textContent = fmt(totalArr);
+      document.getElementById('fy-ebitda').textContent = fmt(totalEbitda);
+      document.getElementById('fy-ebitda').className = 'kpi-value ' + (totalEbitda >= 0 ? 'green' : 'red');
+      document.getElementById('fy-locs').textContent = (ownedLocs + partnerLocs).toLocaleString();
+      document.getElementById('fy-members').textContent = totalMembers.toLocaleString();
+    }
+    prevOwnedLocs = ownedLocs;
+  }
+}
+
+// init on load
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('pass-input').focus();
+});
+</script>
+</body>
+</html>
